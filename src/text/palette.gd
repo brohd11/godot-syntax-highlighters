@@ -33,6 +33,12 @@ var variable := Color("#bce0ff")
 var string_name := Color("#ffc2a6")
 var node_path := Color("#b8c47d")
 
+var annotation := Color("#ffb373")
+var doc_comment := Color("#99b3cccc")
+var global_function := Color("#a3a3f5")
+var node_reference := Color("#63c259")
+var engine_type := Color("#8fffdb")
+var user_type := Color("#c7ffed")
 
 var bracket := Color("#d1cc52")
 
@@ -74,6 +80,13 @@ func apply_editor_settings() -> void:
 	variable = _es_color(editor_settings, "member_variable_color", variable)
 	string_name = _es_color(editor_settings, "string_name_color", string_name)
 	node_path = _es_color(editor_settings, "node_path_color", node_path)
+	
+	annotation = _es_color(editor_settings, "annotation_color", annotation)
+	doc_comment = _es_color(editor_settings, "doc_comment_color", doc_comment)
+	global_function = _es_color(editor_settings, "global_function_color", global_function)
+	node_reference = _es_color(editor_settings, "node_reference_color", node_reference)
+	engine_type = _es_color(editor_settings, "engine_type_color", engine_type)
+	user_type = _es_color(editor_settings, "user_type_color", user_type)
 	
 	error = editor_settings.get_setting("text_editor/theme/highlighting/comment_markers/critical_color")
 	warning = editor_settings.get_setting("text_editor/theme/highlighting/comment_markers/warning_color")

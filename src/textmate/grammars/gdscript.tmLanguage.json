@@ -1,0 +1,351 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "GDScript",
+	"scopeName": "source.gdscript",
+	"fileTypes": [
+		"gd"
+	],
+	"patterns": [
+		{
+			"include": "#comment"
+		},
+		{
+			"include": "#string"
+		},
+		{
+			"include": "#annotation"
+		},
+		{
+			"include": "#node-reference"
+		},
+		{
+			"include": "#declaration"
+		},
+		{
+			"include": "#member"
+		},
+		{
+			"include": "#number"
+		},
+		{
+			"include": "#keyword"
+		},
+		{
+			"include": "#type"
+		},
+		{
+			"include": "#call"
+		},
+		{
+			"include": "#operator"
+		}
+	],
+	"repository": {
+		"comment": {
+			"patterns": [
+				{
+					"begin": "##",
+					"end": "$",
+					"name": "comment.line.documentation.gdscript",
+					"patterns": [
+						{
+							"include": "#marker"
+						}
+					]
+				},
+				{
+					"match": "#(?:end)?region\\b.*$",
+					"name": "comment.line.region.gdscript"
+				},
+				{
+					"begin": "#",
+					"end": "$",
+					"name": "comment.line.number-sign.gdscript",
+					"patterns": [
+						{
+							"include": "#marker"
+						}
+					]
+				}
+			]
+		},
+		"marker": {
+			"patterns": [
+				{
+					"match": "\\b(?:ALERT|ATTENTION|CAUTION|CRITICAL|DANGER|SECURITY)\\b",
+					"name": "comment.marker.critical.gdscript"
+				},
+				{
+					"match": "\\b(?:BUG|DEPRECATED|FIXME|HACK|TASK|TBD|TODO|WARNING)\\b",
+					"name": "comment.marker.warning.gdscript"
+				}
+			]
+		},
+		"string": {
+			"patterns": [
+				{
+					"begin": "\\br(\"\"\"|'''|\"|')",
+					"end": "\\1",
+					"name": "string.quoted.raw.gdscript",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.begin.gdscript"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.end.gdscript"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#raw-escape"
+						}
+					]
+				},
+				{
+					"begin": "&(\"\"\"|'''|\"|')",
+					"end": "\\1",
+					"name": "constant.other.symbol.gdscript",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.begin.gdscript"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.end.gdscript"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#escape"
+						}
+					]
+				},
+				{
+					"begin": "\\^(\"\"\"|'''|\"|')",
+					"end": "\\1",
+					"name": "variable.other.node-path.gdscript",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.begin.gdscript"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.end.gdscript"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#escape"
+						}
+					]
+				},
+				{
+					"begin": "(\"\"\"|'''|\"|')",
+					"end": "\\1",
+					"name": "string.quoted.gdscript",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.begin.gdscript"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.definition.string.end.gdscript"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#string-content"
+						}
+					]
+				}
+			]
+		},
+		"string-content": {
+			"patterns": [
+				{
+					"include": "#escape"
+				},
+				{
+					"match": "%[-+0-9.*]*[sdcfovxX%]|\\{\\w*\\}",
+					"name": "constant.other.placeholder.gdscript"
+				}
+			]
+		},
+		"escape": {
+			"patterns": [
+				{
+					"match": "\\\\(?:[abfnrtv'\\\"\\\\]|u\\h{4}|U\\h{6}|$)",
+					"name": "constant.character.escape.gdscript"
+				},
+				{
+					"match": "\\\\.",
+					"name": "invalid.illegal.escape.gdscript"
+				}
+			]
+		},
+		"raw-escape": {
+			"match": "\\\\."
+		},
+		"annotation": {
+			"match": "@[A-Za-z_]\\w*",
+			"name": "storage.type.annotation.gdscript"
+		},
+		"node-reference": {
+			"patterns": [
+				{
+					"match": "\\$(?:\\\"[^\\\"]*\\\"|'[^']*'|(?:/|(?:\\.\\./)+)?%?[A-Za-z_]\\w*(?:/%?\\w+)*)",
+					"name": "variable.other.node.gdscript"
+				},
+				{
+					"match": "(?:(?<![\\w)\\]}\\\"'])(?<![\\w)\\]}\\\"'] )|(?<=\\b(?:return|and|or|not|in|if|elif|else|while|await|is|as|match) ))%(?:\\\"[^\\\"]*\\\"|'[^']*'|[A-Za-z_]\\w*(?:/%?\\w+)*)",
+					"name": "variable.other.node.unique.gdscript"
+				}
+			]
+		},
+		"declaration": {
+			"patterns": [
+				{
+					"match": "\\b(func)\\s+([A-Za-z_]\\w*)",
+					"captures": {
+						"1": {
+							"name": "storage.type.function.gdscript"
+						},
+						"2": {
+							"name": "entity.name.function.gdscript"
+						}
+					}
+				},
+				{
+					"match": "\\b(class_name|class|enum)\\s+([A-Za-z_]\\w*)",
+					"captures": {
+						"1": {
+							"name": "storage.type.class.gdscript"
+						},
+						"2": {
+							"name": "entity.name.type.gdscript"
+						}
+					}
+				},
+				{
+					"match": "\\b(signal)\\s+([A-Za-z_]\\w*)",
+					"captures": {
+						"1": {
+							"name": "storage.type.signal.gdscript"
+						},
+						"2": {
+							"name": "variable.other.member.signal.gdscript"
+						}
+					}
+				},
+				{
+					"match": "(?<=^|^static |^@\\w{1,40} |^@\\w{1,40}\\([^#]{0,150}\\) )(var|const)\\s+([A-Za-z_]\\w*)",
+					"captures": {
+						"1": {
+							"name": "storage.type.variable.gdscript"
+						},
+						"2": {
+							"name": "variable.other.member.declaration.gdscript"
+						}
+					},
+					"comment": "At the left margin, so of the class. Others are local."
+				},
+				{
+					"match": "\\b(var|const)\\s+([A-Za-z_]\\w*)",
+					"captures": {
+						"1": {
+							"name": "storage.type.variable.gdscript"
+						},
+						"2": {
+							"name": "variable.other.local.declaration.gdscript"
+						}
+					}
+				}
+			]
+		},
+		"member": {
+			"match": "(\\.)\\s*(?:([A-Za-z_]\\w*)(?=\\s*\\()|(_*[A-Z]\\w*[a-z]\\w*)|([A-Za-z_]\\w*))",
+			"captures": {
+				"1": {
+					"name": "punctuation.accessor.gdscript"
+				},
+				"2": {
+					"name": "entity.name.function.member.gdscript"
+				},
+				"3": {
+					"name": "entity.name.type.gdscript"
+				},
+				"4": {
+					"name": "variable.other.member.gdscript"
+				}
+			}
+		},
+		"number": {
+			"match": "(?<![\\w.])(?:0[xX][\\h_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.[\\d_]*)?(?:[eE][-+]?[\\d_]+)?|\\.\\d[\\d_]*(?:[eE][-+]?[\\d_]+)?)",
+			"name": "constant.numeric.gdscript"
+		},
+		"keyword": {
+			"match": "\\b(?:(break|continue|elif|else|for|if|match|pass|return|when|while)|(true|false|null|PI|TAU|INF|NAN)|(self|super)|(and|as|in|is|not|or)|(assert|await|breakpoint|class|class_name|const|enum|extends|func|namespace|signal|static|trait|var|yield))\\b",
+			"captures": {
+				"1": {
+					"name": "keyword.control.gdscript"
+				},
+				"2": {
+					"name": "constant.language.gdscript"
+				},
+				"3": {
+					"name": "variable.language.gdscript"
+				},
+				"4": {
+					"name": "keyword.operator.word.gdscript"
+				},
+				"5": {
+					"name": "keyword.other.gdscript"
+				}
+			}
+		},
+		"type": {
+			"patterns": [
+				{
+					"match": "\\b(?:AABB|Array|Basis|Callable|Color|Dictionary|NodePath|PackedByteArray|PackedColorArray|PackedFloat32Array|PackedFloat64Array|PackedInt32Array|PackedInt64Array|PackedStringArray|PackedVector2Array|PackedVector3Array|PackedVector4Array|Plane|Projection|Quaternion|RID|Rect2|Rect2i|Signal|String|StringName|Transform2D|Transform3D|Variant|Vector2|Vector2i|Vector3|Vector3i|Vector4|Vector4i|bool|float|int|void)\\b",
+					"name": "support.type.builtin.gdscript"
+				},
+				{
+					"match": "\\b_*[A-Z]\\w*[a-z]\\w*\\b",
+					"name": "entity.name.type.gdscript",
+					"comment": "A grammar can't know the classes, so this goes by PascalCase."
+				}
+			]
+		},
+		"call": {
+			"patterns": [
+				{
+					"match": "\\b(?:Color8|abs|absf|absi|acos|acosh|angle_difference|asin|asinh|atan|atan2|atanh|bezier_derivative|bezier_interpolate|bytes_to_var|bytes_to_var_with_objects|ceil|ceilf|ceili|char|clamp|clampf|clampi|convert|cos|cosh|cubic_interpolate|cubic_interpolate_angle|cubic_interpolate_angle_in_time|cubic_interpolate_in_time|db_to_linear|deg_to_rad|dict_to_inst|ease|error_string|exp|floor|floorf|floori|fmod|fposmod|get_stack|hash|inst_to_dict|instance_from_id|inverse_lerp|is_equal_approx|is_finite|is_inf|is_instance_id_valid|is_instance_of|is_instance_valid|is_nan|is_same|is_zero_approx|len|lerp|lerp_angle|lerpf|linear_to_db|load|log|max|maxf|maxi|min|minf|mini|move_toward|nearest_po2|ord|pingpong|posmod|pow|preload|print|print_debug|print_rich|print_stack|print_verbose|printerr|printraw|prints|printt|push_error|push_warning|rad_to_deg|rand_from_seed|randf|randf_range|randfn|randi|randi_range|randomize|range|remap|rid_allocate_id|rid_from_int64|rotate_toward|round|roundf|roundi|seed|sign|signf|signi|sin|sinh|smoothstep|snapped|snappedf|snappedi|sqrt|step_decimals|str|str_to_var|tan|tanh|type_convert|type_exists|type_string|typeof|var_to_bytes|var_to_bytes_with_objects|var_to_str|weakref|wrap|wrapf|wrapi)(?=\\s*\\()",
+					"name": "support.function.builtin.gdscript"
+				},
+				{
+					"match": "\\b[A-Za-z_]\\w*(?=\\s*\\()",
+					"name": "entity.name.function.call.gdscript"
+				}
+			]
+		},
+		"operator": {
+			"match": "(->|:=|[-+*/%&|^~<>=!]+)|([\\[\\](){}])|([.,:;]|\\\\$)",
+			"captures": {
+				"1": {
+					"name": "keyword.operator.gdscript"
+				},
+				"2": {
+					"name": "punctuation.bracket.gdscript"
+				},
+				"3": {
+					"name": "punctuation.separator.gdscript"
+				}
+			}
+		}
+	}
+}
