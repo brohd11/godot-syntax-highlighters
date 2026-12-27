@@ -4,7 +4,7 @@ extends SceneTree
 
 const Highlighter = preload("res://addons/_lib/syntax_highlighters/src/textmate/textmate_syntax_highlighter.gd")
 const Logic = Highlighter.Logic
-const Registry = Highlighter.Registry
+const Registry = preload("res://addons/_lib/syntax_highlighters/src/textmate/registry.gd")
 const Palette = Highlighter.Palette
 static var checks := 0
 static var failures := 0

@@ -6,11 +6,14 @@ extends RefCounted
 ## Any [code].tmLanguage.json[/code] can be added. Grammars that include others find them here:
 ## [codeblock]
 ## var registry = Registry.with_builtin()
-## highlighter.grammar = registry.add_file("res://my.tmLanguage.json", ["foo"])
+## registry.add_file("res://my.tmLanguage.json", ["foo"])
+## text_edit.syntax_highlighter = registry.create_highlighter(path)
 ## [/codeblock]
 
 const Registry = preload("res://addons/_lib/syntax_highlighters/src/textmate/registry.gd")
 const Grammar = preload("res://addons/_lib/syntax_highlighters/src/textmate/grammar.gd")
+const Highlighter = preload("res://addons/_lib/syntax_highlighters/src/textmate/textmate_syntax_highlighter.gd")
+const Palette = preload("res://addons/_lib/syntax_highlighters/src/text/palette.gd")
 
 const GDSCRIPT_GRAMMAR = "res://addons/_lib/syntax_highlighters/src/textmate/grammars/gdscript.tmLanguage.json" #! gdp-dependency
 
@@ -22,8 +25,30 @@ var _data:Dictionary = {}
 ## A registry with the grammars this package ships, which is GDScript.
 static func with_builtin() -> Registry:
 	var registry := new()
-	registry.add_file(GDSCRIPT_GRAMMAR)
+	# The second is what markdown code blocks call it.
+	var gdscript := registry.add_file(GDSCRIPT_GRAMMAR, ["gd", "gdscript"])
+	if gdscript != null:
+		gdscript.native_class = &"GDScriptSyntaxHighlighter"
 	return registry
+
+
+## A new highlighter for one TextEdit, or null for an unknown extension. Takes the same as
+## [method for_extension].
+##
+## In the editor the built-in GDScript comes as Godot's own highlighter. That one always has the
+## editor's colors, so [param palette] is only for ours. It defaults to the editor's colors too.
+func create_highlighter(extension:String, palette:Palette = null) -> SyntaxHighlighter:
+	var grammar := for_extension(extension)
+	if grammar == null:
+		return null
+	# By name, since scripts that mention an editor class don't compile in an export.
+	if Engine.is_editor_hint() and not grammar.native_class.is_empty() \
+			and ClassDB.can_instantiate(grammar.native_class):
+		return ClassDB.instantiate(grammar.native_class)
+	var highlighter := Highlighter.new()
+	highlighter.palette = palette if palette != null else Palette.from_editor_settings()
+	highlighter.grammar = grammar
+	return highlighter
 
 
 ## Reads a grammar, or returns null and pushes an error. Without [param extensions] the grammar's own

@@ -101,6 +101,7 @@ static func _run() -> void:
 		check(not Tokenizer.create({}, {}, {}).is_native(), "create() falls back to GDScript")
 	_run_forwarding()
 	_run_registry()
+	_run_create_highlighter()
 	_run_lifetime()
 	output.append("TextMate tokenizer: %d checks, %d failures" % [checks, failures])
 
@@ -210,6 +211,24 @@ static func _run_registry() -> void:
 	var ids := ScopeMap.new().slot_ids()
 	var names := ScopeMap.new().slot_names()
 	check(ids["punctuation.definition"] == 0 and names[ids["comment"]] == "comment", "scope map numbers its slots")
+
+
+static func _run_create_highlighter() -> void:
+	var registry := Registry.with_builtin()
+	for name in ["gd", "gdscript", "res://a.gd"]:
+		var made := registry.create_highlighter(name)
+		if Engine.is_editor_hint():
+			check(made.get_class() == "GDScriptSyntaxHighlighter", "Godot's own highlighter in the editor: " + name)
+		else:
+			check(made is Registry.Highlighter and made.grammar.scope_name == "source.gdscript", "our grammar outside of the editor: " + name)
+	check(registry.create_highlighter("foo") == null, "no highlighter for an unknown extension")
+
+	var palette := Registry.Palette.new()
+	var own := registry.add_data({"scopeName": "source.own", "patterns": []}, ["gd"])
+	var highlighter := registry.create_highlighter("gd", palette)
+	check(highlighter is Registry.Highlighter and highlighter.grammar == own, "a host's own grammar goes before the built-in one")
+	check(highlighter.palette == palette, "a given palette is used")
+	check(registry.create_highlighter("gd") != highlighter, "every call makes a new one")
 
 
 ## Rules refer to each other in circles, which has to end with the tokenizer.

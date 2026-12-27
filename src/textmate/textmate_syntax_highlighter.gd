@@ -2,16 +2,16 @@
 extends SyntaxHighlighter
 
 ## Highlights a TextEdit by a TextMate grammar ([code].tmLanguage.json[/code]).
+##
+## Usually made by [code]registry.gd[/code]'s create_highlighter(). By hand:
 ## [codeblock]
-## var registry = Registry.with_builtin()
 ## var highlighter = Highlighter.new()
 ## highlighter.palette = Highlighter.Palette.from_editor_settings()
-## highlighter.grammar = registry.for_extension("gd")
+## highlighter.grammar = registry.for_extension("foo")
 ## text_edit.syntax_highlighter = highlighter
 ## [/codeblock]
 
 const Logic = preload("res://addons/_lib/syntax_highlighters/src/textmate/textmate_logic.gd")
-const Registry = preload("res://addons/_lib/syntax_highlighters/src/textmate/registry.gd")
 const Palette = preload("res://addons/_lib/syntax_highlighters/src/text/palette.gd")
 
 ## Null for plain text.

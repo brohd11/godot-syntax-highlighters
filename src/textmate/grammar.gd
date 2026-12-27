@@ -9,3 +9,5 @@ var scope_name:String
 var extensions:PackedStringArray
 ## Scope name -> data of every grammar in the registry, for includes. Shared with the registry.
 var externals:Dictionary
+## An editor class that highlights the same language, preferred by the registry where it exists.
+var native_class:StringName
