@@ -101,6 +101,7 @@ static func _run() -> void:
 		check(not Tokenizer.create({}, {}, {}).is_native(), "create() falls back to GDScript")
 	_run_forwarding()
 	_run_registry()
+	_run_folders()
 	_run_create_highlighter()
 	_run_lifetime()
 	output.append("TextMate tokenizer: %d checks, %d failures" % [checks, failures])
@@ -211,6 +212,60 @@ static func _run_registry() -> void:
 	var ids := ScopeMap.new().slot_ids()
 	var names := ScopeMap.new().slot_names()
 	check(ids["punctuation.definition"] == 0 and names[ids["comment"]] == "comment", "scope map numbers its slots")
+
+
+static func _run_folders() -> void:
+	var home := OS.get_environment("HOME")
+	var temp := OS.get_cache_dir().path_join("textmate_folder_test_%d" % OS.get_process_id())
+	var shared := temp.path_join(".textmate/grammars")
+	_write_grammars(temp.path_join("host"), {
+		"csharp": {"scopeName": "source.cs"}, "Shell-Unix": {"scopeName": "source.shell"},
+		"html": {"scopeName": "text.html.basic"}, "odd-1.2": {"scopeName": "source.odd.1.2"},
+		"typed": {"scopeName": "source.t", "fileTypes": ["tt"]}, "wrong": {"scopeName": "source.w", "fileTypes": "w"},
+		"python": {"scopeName": "source.python"}, "broken": "{", "list": [1], "no_scope": {}})
+	FileAccess.open(temp.path_join("host/other.json"), FileAccess.WRITE).store_string("{")
+	_write_grammars(shared, {"python": {"scopeName": "source.python", "name": "newer"},
+			"typed": {"scopeName": "source.mine"}, "GDScript": {"scopeName": "source.gdscript"}})
+
+	Engine.print_error_messages = false # broken files and a missing folder are reported
+	var registry := Registry.with_builtin()
+	check(registry.add_dir(temp.path_join("host")) == 7, "a folder's grammars, without the broken ones")
+	check(registry.add_dir(temp.path_join("missing")) == 0, "a missing folder")
+	Engine.print_error_messages = true
+	var names := {"csharp": "source.cs", "cs": "source.cs", "a.cs": "source.cs", "C#": "source.cs", "bash": "source.shell",
+			"shell-unix": "source.shell", "html": "text.html.basic", "tt": "source.t", "typed": "source.t", "t": "source.t",
+			"py": "source.python", "w": "source.w"}
+	for name:String in names:
+		var found := registry.for_extension(name)
+		check(found != null and found.scope_name == names[name], "found by a name from its folder: " + name)
+	check(registry.for_extension("basic") == null and registry.for_extension("2") == null, "no name from a longer scope or a version")
+	check(registry.for_scope("source.odd.1.2") != null, "one without a usable name is there for includes")
+
+	OS.set_environment("HOME", temp)
+	check(registry.add_dir() == 3, "the default folder is in the user's home")
+	check(registry.for_extension("py").data.has("name"), "a later folder goes first")
+	check(registry.for_extension("typed").scope_name == "source.mine" and registry.for_extension("tt").scope_name == "source.t", "only shared names change hands")
+	check(registry.for_extension("gd") == registry.for_scope("source.gdscript") and registry.for_extension("gd").native_class.is_empty(), "the same scope takes over all names")
+	registry.add_data({"scopeName": "source.short"}, ["py"])
+	check(registry.for_extension("py").scope_name == "source.short", "a registered name goes before the usual ones")
+	OS.set_environment("HOME", temp.path_join("nobody"))
+	check(registry.add_dir() == 0, "no default folder")
+	OS.set_environment("HOME", home)
+
+	for dir:String in [temp.path_join("host"), shared]:
+		for file in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir.path_join(file))
+	for dir:String in [temp.path_join("host"), shared, shared.get_base_dir(), temp]:
+		DirAccess.remove_absolute(dir)
+	check(not DirAccess.dir_exists_absolute(temp), "cleaned up")
+
+
+## Name -> data, or the text of a broken file.
+static func _write_grammars(dir:String, files:Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	for name:String in files:
+		var text:String = files[name] if files[name] is String else JSON.stringify(files[name])
+		FileAccess.open(dir.path_join(name + ".tmLanguage.json"), FileAccess.WRITE).store_string(text)
 
 
 static func _run_create_highlighter() -> void:
